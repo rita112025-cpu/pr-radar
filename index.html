@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.github.com; img-src 'self' data:; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>PR 雷達：哪些在等我</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="top-row">
+      <h1>PR 雷達 <span class="sub">哪些在等我</span></h1>
+      <div class="meta" id="meta">載入中…</div>
+    </div>
+    <div class="source-row">
+      <span class="source" id="source"></span>
+      <button type="button" id="token-toggle" class="link-btn">看私有 repo</button>
+    </div>
+    <form id="token-form" class="token-form" hidden>
+      <p>
+        貼上一個 <strong>fine-grained personal access token</strong>（Repository access：All repositories；權限：Pull requests、Commit statuses、Metadata 皆為 Read-only）。
+        token 只存在這台電腦的瀏覽器 localStorage，只送到 api.github.com，頁面上的資料也不會上傳到任何地方。
+      </p>
+      <div class="token-row">
+        <input type="password" id="token-input" autocomplete="off" spellcheck="false" placeholder="github_pat_…" aria-label="GitHub token">
+        <button type="submit">載入全部</button>
+        <button type="button" id="token-clear" class="ghost">清除 token</button>
+      </div>
+    </form>
+  </header>
+
+  <section class="summary" id="summary" aria-label="分類統計"></section>
+
+  <div class="filters">
+    <input type="search" id="q" placeholder="搜尋 repo、標題或條件…" aria-label="搜尋">
+    <select id="repo" aria-label="repo 篩選"><option value="">全部 repo</option></select>
+    <label class="check"><input type="checkbox" id="hide-bot" checked> 隱藏 bot</label>
+  </div>
+
+  <div class="warnings" id="warnings" hidden></div>
+  <main id="list"></main>
+
+  <footer>
+    分類規則：衝突或 CI 失敗 → 要修；內文有「合併前」「do not merge」或依賴未合併的 PR → 合併前必做；「待決定」段落 → 等你決定；「等待審查」→ 等你審查；「未驗證」段落、「尚未實機…」或未勾選的 [ ] → 等你實測。
+    條件文字直接取自 PR 說明，沒有改寫。
+  </footer>
+
+  <script src="lib.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
