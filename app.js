@@ -15,6 +15,7 @@
 
   const $ = (id) => document.getElementById(id);
   const state = { data: null, filter: '', repo: '', hideBot: true, category: '' };
+  let activeLoad = null;
 
   function el(tag, attrs, ...children) {
     const node = document.createElement(tag);
@@ -159,16 +160,35 @@
     render();
   }
 
-  async function loadPublic() {
-    const res = await fetch(`data.json?t=${Date.now()}`, { cache: 'no-store' });
+  function clearData() {
+    state.data = null;
+    state.repo = '';
+    for (const id of ['source', 'summary', 'warnings', 'list']) $(id).replaceChildren();
+    $('warnings').hidden = true;
+    renderRepoOptions([]);
+    $('meta').textContent = '載入中…';
+  }
+
+  // Only the latest load may update the page; starting a new one cancels the previous request.
+  function startLoad(load) {
+    if (activeLoad) activeLoad.abort();
+    const controller = new AbortController();
+    activeLoad = controller;
+    load(controller.signal).catch((err) => { if (!controller.signal.aborted) showError(err); });
+  }
+
+  async function loadPublic(signal) {
+    const res = await fetch(`data.json?t=${Date.now()}`, { cache: 'no-store', signal });
     if (!res.ok) throw new Error(`data.json ${res.status}`);
     const data = await res.json();
+    signal.throwIfAborted();
     setData(data, `只含公開 repo（GitHub Actions 每小時更新）。私有 repo 需要 token。`);
   }
 
-  async function loadWithToken(token) {
+  async function loadWithToken(token, signal) {
     $('meta').textContent = '用 token 向 GitHub 讀取中…';
-    const data = await fetchOpenPrs({ token, mode: 'viewer', fetchFn: window.fetch.bind(window) });
+    const data = await fetchOpenPrs({ token, mode: 'viewer', fetchFn: (url, init) => fetch(url, { ...init, signal }) });
+    signal.throwIfAborted();
     setData(data, `即時資料：${data.login} 擁有的全部 repo（含私有），只顯示在這台電腦。`);
   }
 
@@ -187,17 +207,18 @@
       if (!token) return;
       $('token-input').value = '';
       $('token-form').hidden = true;
-      loadWithToken(token).catch(showError);
+      startLoad((signal) => loadWithToken(token, signal));
     });
     $('token-clear').addEventListener('click', () => {
       $('token-input').value = '';
       $('token-form').hidden = true;
-      loadPublic().catch(showError);
+      clearData();
+      startLoad(loadPublic);
     });
   }
 
   bindUi();
   // localStorage is shared by every site on this origin, so the token is never stored; drop any old copy.
   localStorage.removeItem(LEGACY_TOKEN_KEY);
-  loadPublic().catch(showError);
+  startLoad(loadPublic);
 })();
