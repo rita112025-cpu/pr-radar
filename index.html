@@ -21,7 +21,7 @@
     <form id="token-form" class="token-form" hidden>
       <p>
         貼上一個 <strong>fine-grained personal access token</strong>（Repository access：All repositories；權限：Pull requests、Commit statuses、Metadata 皆為 Read-only）。
-        token 只存在這台電腦的瀏覽器 localStorage，只送到 api.github.com，頁面上的資料也不會上傳到任何地方。
+        token 只留在這個分頁的記憶體，不會儲存，重新整理後要再貼一次；只送到 api.github.com，頁面上的資料也不會上傳到任何地方。
       </p>
       <div class="token-row">
         <input type="password" id="token-input" autocomplete="off" spellcheck="false" placeholder="github_pat_…" aria-label="GitHub token">

@@ -2,7 +2,7 @@
   'use strict';
 
   const { CATEGORIES, fetchOpenPrs } = window.PRRadar;
-  const TOKEN_KEY = 'pr-radar-token';
+  const LEGACY_TOKEN_KEY = 'pr-radar-token';
   const MAX_CONDS = 4;
   const WAITING = ['blocked', 'decide', 'review', 'verify', 'fix', 'ready'];
   const COND_KINDS = [
@@ -185,13 +185,11 @@
       e.preventDefault();
       const token = $('token-input').value.trim();
       if (!token) return;
-      localStorage.setItem(TOKEN_KEY, token);
       $('token-input').value = '';
       $('token-form').hidden = true;
       loadWithToken(token).catch(showError);
     });
     $('token-clear').addEventListener('click', () => {
-      localStorage.removeItem(TOKEN_KEY);
       $('token-input').value = '';
       $('token-form').hidden = true;
       loadPublic().catch(showError);
@@ -199,6 +197,7 @@
   }
 
   bindUi();
-  const saved = localStorage.getItem(TOKEN_KEY);
-  (saved ? loadWithToken(saved) : loadPublic()).catch(showError);
+  // localStorage is shared by every site on this origin, so the token is never stored; drop any old copy.
+  localStorage.removeItem(LEGACY_TOKEN_KEY);
+  loadPublic().catch(showError);
 })();

@@ -7,7 +7,7 @@
 ## 資料來源
 
 - **公開頁面**：GitHub Actions 每小時用內建 token 產生 `data.json`。內建 token 只讀得到公開 repo，`scripts/build-data.cjs` 也會再濾掉私有 repo，所以私有 PR 不會發布。
-- **私有 repo**：在頁面按「看私有 repo」，貼上 fine-grained token（All repositories；Pull requests、Commit statuses、Metadata 皆 Read-only）。token 只存在瀏覽器 localStorage，頁面直接向 api.github.com 即時讀取。
+- **私有 repo**：在頁面按「看私有 repo」，貼上 fine-grained token（All repositories；Pull requests、Commit statuses、Metadata 皆 Read-only）。token 只留在分頁的記憶體，不會儲存，重新整理後要再貼一次；頁面直接向 api.github.com 即時讀取。
 
 ## 本機產生資料
 
