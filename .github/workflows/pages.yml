@@ -31,10 +31,11 @@ jobs:
       - name: Build data.json
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          OWNER: ${{ github.repository_owner }}
         run: |
           mkdir -p _site
           cp index.html app.js lib.js style.css _site/
-          node scripts/build-data.cjs "${{ github.repository_owner }}" _site/data.json
+          node scripts/build-data.cjs "$OWNER" _site/data.json
 
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
