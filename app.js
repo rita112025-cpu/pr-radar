@@ -189,7 +189,7 @@
     $('meta').textContent = '用 token 向 GitHub 讀取中…';
     const data = await fetchOpenPrs({ token, mode: 'viewer', fetchFn: (url, init) => fetch(url, { ...init, signal }) });
     signal.throwIfAborted();
-    setData(data, `即時資料：${data.login} 擁有的全部 repo（含私有），只顯示在這台電腦。`);
+    setData(data, `即時資料：${data.login} 擁有且 token 讀得到的 repo（含私有），只顯示在這台電腦。`);
   }
 
   function showError(err) {
