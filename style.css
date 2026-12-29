@@ -10,6 +10,7 @@
   --decide: #7c3aed;
   --review: #0e7490;
   --verify: #a16207;
+  --hold: #475569;
   --ready: #15803d;
   --draft: #6b7280;
   --bot: #9ca3af;
@@ -29,6 +30,7 @@
     --decide: #c4b5fd;
     --review: #67e8f9;
     --verify: #facc15;
+    --hold: #94a3b8;
     --ready: #4ade80;
     --draft: #9ca3af;
     --bot: #6b7280;
@@ -114,6 +116,7 @@ input[type="search"], input[type="password"], select {
 .cat-decide { --c: var(--decide); }
 .cat-review { --c: var(--review); }
 .cat-verify { --c: var(--verify); }
+.cat-hold { --c: var(--hold); }
 .cat-ready { --c: var(--ready); }
 .cat-draft { --c: var(--draft); }
 .cat-bot { --c: var(--bot); }
