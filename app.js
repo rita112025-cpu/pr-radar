@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  const { CATEGORIES, fetchOpenPrs } = window.PRRadar;
+  const { CATEGORIES, keepRepoFilter, fetchOpenPrs } = window.PRRadar;
   const LEGACY_TOKEN_KEY = 'pr-radar-token';
   const MAX_CONDS = 4;
   const WAITING = ['blocked', 'decide', 'review', 'verify', 'fix', 'ready'];
@@ -51,6 +51,8 @@
     if (pr.draft) out.push(el('span', { class: 'badge b-draft' }, '草稿'));
     if (pr.private) out.push(el('span', { class: 'badge b-private' }, '私有'));
     if (pr.mergeable === 'CONFLICTING') out.push(el('span', { class: 'badge b-bad' }, '衝突'));
+    else if (pr.mergeable !== 'MERGEABLE') out.push(el('span', { class: 'badge b-wait' }, '衝突未確認'));
+    else if (pr.mergeState === 'BEHIND') out.push(el('span', { class: 'badge b-wait' }, '落後主分支'));
     if (pr.checks === 'FAILURE' || pr.checks === 'ERROR') out.push(el('span', { class: 'badge b-bad' }, 'CI 失敗'));
     else if (pr.checks === 'SUCCESS') out.push(el('span', { class: 'badge b-ok' }, 'CI 通過'));
     else if (pr.checks === 'PENDING' || pr.checks === 'EXPECTED') out.push(el('span', { class: 'badge b-wait' }, 'CI 執行中'));
@@ -151,6 +153,7 @@
 
   function setData(data, sourceText) {
     state.data = data;
+    state.repo = keepRepoFilter(state.repo, data.prs);
     $('meta').textContent = `資料時間 ${formatTime(data.generatedAt)}・共 ${data.prs.length} 個開著的 PR`;
     $('source').textContent = sourceText;
     const warn = $('warnings');
